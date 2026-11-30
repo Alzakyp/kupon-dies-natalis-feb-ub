@@ -57,7 +57,7 @@ class RegistrationService
 
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $pending = PendingRegistration::updateOrCreate(['email' => $email], [
-            'phone' => $phone, 'student_registry_id' => $registryId, 'registration_type' => $registrationType, 'nim' => $nim, 'manual_identity' => $registrationType === 'civitas_ub' ? ['name' => $identity['name']] : $identity, 'otp_hash' => Hash::make($otp), 'otp_expires_at' => now()->addMinutes(10),
+            'phone' => $phone, 'student_registry_id' => $registryId, 'registration_type' => $registrationType, 'nim' => $nim, 'manual_identity' => $registrationType === 'civitas_ub' ? ['name' => $identity['name'], 'unit' => $identity['unit'] ?? null] : $identity, 'otp_hash' => Hash::make($otp), 'otp_expires_at' => now()->addMinutes(10),
             'otp_attempts' => 0, 'otp_sent_at' => now(),
         ]);
         try {

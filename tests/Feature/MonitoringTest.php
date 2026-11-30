@@ -27,6 +27,14 @@ class MonitoringTest extends TestCase
         $this->withSession(['monitoring_authenticated'=>true])->get('/monitoring?type=civitas_ub')->assertSee('civ@example.com');
     }
 
+    public function test_scan_filter_excludes_pending_otp(): void
+    {
+        Ticket::create(['number'=>'SCAN-1','barcode'=>str_repeat('x',48),'email'=>'scanned@example.com','phone'=>'6281212345671','checked_in_at'=>now()]);
+        Ticket::create(['number'=>'SCAN-2','barcode'=>str_repeat('y',48),'email'=>'unscanned@example.com','phone'=>'6281212345672']);
+        $this->withSession(['monitoring_authenticated'=>true])->get('/monitoring?scan=scanned')->assertSee('scanned@example.com')->assertDontSee('unscanned@example.com');
+        $this->withSession(['monitoring_authenticated'=>true])->get('/monitoring?scan=unscanned')->assertSee('unscanned@example.com')->assertDontSee('>scanned@example.com<', false);
+    }
+
     public function test_monitoring_pagination_ten_per_page_and_shows_data_count(): void
     {
         for ($i = 1; $i <= 15; $i++) {

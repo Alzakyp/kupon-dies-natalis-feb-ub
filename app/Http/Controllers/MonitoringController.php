@@ -23,14 +23,16 @@ class MonitoringController extends Controller
     {
         if ($request->session()->get('monitoring_authenticated') !== true) return view('monitoring.login');
         $term = strtolower(trim($request->string('q')->value()));
-        $type = $request->get('type'); $mail = $request->get('mail');
+        $type = $request->get('type'); $mail = $request->get('mail'); $scan = $request->get('scan');
         $tickets = Ticket::with('studentRegistry')->get()->map(fn ($row) => $this->item($row, true));
         $pending = PendingRegistration::with('studentRegistry')->get()->map(fn ($row) => $this->item($row, false));
-        $items = $tickets->concat($pending)->filter(function ($item) use ($term, $type, $mail) {
+        $items = $tickets->concat($pending)->filter(function ($item) use ($term, $type, $mail, $scan) {
             if ($term && !str_contains(strtolower($item->name.' '.$item->nim.' '.$item->email), $term)) return false;
             if (in_array($type, ['alumni', 'active_student', 'civitas_ub'], true) && $item->registration_type !== $type) return false;
             if ($mail === 'sent' && !$item->emailed_at) return false;
             if ($mail === 'pending' && $item->emailed_at) return false;
+            if ($scan === 'scanned' && !$item->checked_in_at) return false;
+            if ($scan === 'unscanned' && (!$item->verified || $item->checked_in_at)) return false;
             return true;
         })->sortByDesc(fn ($item) => sprintf('%s-%010d', $item->created_at->format('Y-m-d H:i:s.u'), $item->id))->values();
         $page = LengthAwarePaginator::resolveCurrentPage();

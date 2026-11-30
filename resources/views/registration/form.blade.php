@@ -583,6 +583,11 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="civitas-unit" class="form-label"><span>Unit / Fakultas / Lembaga</span><span class="label-badge">Wajib</span></label>
+                            <input id="civitas-unit" name="unit" value="{{ old('unit') }}" required maxlength="150" placeholder="Contoh: Fakultas Ekonomi dan Bisnis">
+                        </div>
+
+                        <div class="form-group">
                             <label for="civitas-email" class="form-label">
                                 <span>Email UB</span>
                                 <span class="label-badge">@ub.ac.id / @student.ub.ac.id</span>

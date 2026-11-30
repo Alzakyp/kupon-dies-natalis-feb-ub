@@ -86,7 +86,7 @@ class RegistrationController extends Controller
     public function civitasOtp(Request $request, RegistrationService $service)
     {
         $this->open();
-        $data = $request->validate(['name' => 'required|string|max:150', 'email' => 'required|email|max:254', 'phone' => 'required|string|max:30']);
+        $data = $request->validate(['name' => 'required|string|max:150', 'unit' => 'required|string|max:150', 'email' => 'required|email|max:254', 'phone' => 'required|string|max:30']);
         $email = RegistrationService::email($data['email']);
         if (Ticket::where('email', $email)->exists() || PendingRegistration::where('email', $email)->exists()) {
             throw ValidationException::withMessages(['email' => 'Email sudah digunakan untuk pendaftaran. Jika menunggu OTP, gunakan halaman OTP atau hubungi PSIK FEB UB.']);
@@ -94,7 +94,7 @@ class RegistrationController extends Controller
         $key = 'civitas:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) throw ValidationException::withMessages(['email' => 'Terlalu banyak permintaan. Coba lagi nanti.']);
         RateLimiter::hit($key, 600);
-        $pending = $service->requestOtp($data['email'], $data['phone'], null, 'civitas_ub', ['name' => $data['name']]);
+        $pending = $service->requestOtp($data['email'], $data['phone'], null, 'civitas_ub', ['name' => $data['name'], 'unit' => $data['unit']]);
         $request->session()->forget(['student_registry_id', 'registration_type', 'alumni_nim']);
         $request->session()->put('registration_pending', $pending->id);
         return redirect(url('/daftar'))->with('success', 'OTP telah dikirim ke email UB Anda.');

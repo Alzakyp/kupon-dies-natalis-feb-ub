@@ -165,8 +165,16 @@
                     <option value="pending" @selected(request('mail') === 'pending')>Belum/gagal</option>
                 </select>
             </div>
+            <div class="filter-field">
+                <label for="filter-scan" class="filter-label">Status Scan</label>
+                <select id="filter-scan" name="scan" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    <option value="scanned" @selected(request('scan') === 'scanned')>Sudah dipindai</option>
+                    <option value="unscanned" @selected(request('scan') === 'unscanned')>Belum dipindai</option>
+                </select>
+            </div>
 
-            @if(request('q') || request('type') || request('mail'))
+            @if(request('q') || request('type') || request('mail') || request('scan'))
                 <div class="filter-actions-wrap">
                     <a href="{{ url('/monitoring') }}" class="btn-filter-reset" title="Hapus semua filter">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
