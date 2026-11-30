@@ -8,6 +8,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 class CivitasRegistrationTest extends TestCase { use RefreshDatabase;
+ public function test_existing_civitas_pending_is_resumed():void {
+  config(['app.registration_open'=>true,'app.registration_mail_verified'=>true]); Mail::fake();
+  $data=['name'=>'Civitas Pending','unit'=>'FEB UB','email'=>'pending@ub.ac.id','phone'=>'081234567898'];
+  $this->post('/daftar/civitas/otp',$data)->assertRedirect('/daftar');
+  $pending=PendingRegistration::first(); $pending->update(['otp_expires_at'=>now()->subMinute(),'otp_sent_at'=>now()->subMinutes(2)]);
+  $this->post('/daftar/civitas/otp',$data)->assertRedirect('/daftar')->assertSessionHas('registration_pending',$pending->id);
+  Mail::assertSent(RegistrationOtp::class,2);
+ }
  public function test_civitas_requires_ub_email_and_receives_ticket_without_qr():void {
   config(['app.registration_open'=>true,'app.registration_mail_verified'=>true]);
   Mail::fake();
