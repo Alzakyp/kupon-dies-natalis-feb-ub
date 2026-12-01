@@ -59,7 +59,7 @@ class CampaignController extends Controller
             }
         }
 
-        $recipients = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $recipients = $query->orderByRaw("CASE WHEN status = 'sent' THEN 0 ELSE 1 END")->orderByDesc('sent_at')->orderByDesc('id')->paginate(10)->withQueryString();
         $metrics = $this->metrics();
         return compact('recipients', 'metrics');
     }
