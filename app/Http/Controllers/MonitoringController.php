@@ -64,6 +64,9 @@ class MonitoringController extends Controller
         $tickets = Ticket::where('registration_type', 'civitas_ub')->where('email', 'like', '%@ub.ac.id')->whereNull('emailed_at')->latest()->get();
         if ($request->isMethod('post')) {
             $ticket = $tickets->firstWhere('id', (int) $request->input('ticket_id'));
+            // Retry otomatis bisa mendahului klik staf pada daftar yang belum dimuat ulang.
+            if (!$ticket && Ticket::whereKey((int) $request->input('ticket_id'))->where('registration_type', 'civitas_ub')->where('email', 'like', '%@ub.ac.id')->whereNotNull('emailed_at')->exists())
+                return back()->with('success', 'Tiket ini sudah terkirim.');
             abort_unless($ticket, 404);
             \App\Jobs\RetryCivitasTicket::dispatch($ticket->id)->onConnection('database')->onQueue('civitas-retry');
             return back()->with('success', 'Kirim ulang masuk antrean.');

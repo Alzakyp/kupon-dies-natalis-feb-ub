@@ -14,4 +14,16 @@ class CivitasRetryMenuTest extends TestCase {
   $this->post('/monitoring/civitas/retry',['ticket_id'=>Ticket::where('email','student@student.ub.ac.id')->value('id')])->assertNotFound();
   Queue::assertNothingPushed();
  }
+ public function test_list_shows_delivery_status_and_handles_ticket_sent_meanwhile():void {
+  $ticket=Ticket::create(['number'=>'S1','barcode'=>'S1','email'=>'staff@ub.ac.id','phone'=>'6281234567800','registration_type'=>'civitas_ub','ticket_email_attempts'=>2,'ticket_email_next_retry_at'=>now()->addMinutes(5)]);
+  $staff=$this->withSession(['monitoring_authenticated'=>true]);
+  $staff->get('/monitoring/civitas/retry')->assertSee('Menunggu kirim')->assertSee('2 kali dicoba');
+  $ticket->update(['ticket_email_next_retry_at'=>null]);
+  $staff->get('/monitoring/civitas/retry')->assertSee('Perlu kirim manual');
+  $ticket->update(['emailed_at'=>now()]);
+  Queue::fake();
+  $staff->post('/monitoring/civitas/retry',['ticket_id'=>$ticket->id])->assertRedirect()->assertSessionHas('success','Tiket ini sudah terkirim.');
+  Queue::assertNothingPushed();
+  $staff->get('/monitoring/civitas/retry')->assertSee('Semua tiket sudah terkirim');
+ }
 }

@@ -4679,3 +4679,20 @@ body:has(.monitoring-container) main {
         grid-column: span 1;
     }
 }
+
+/* Header monitoring dan halaman kirim ulang Civitas */
+.header-actions { flex-wrap: wrap; }
+.header-action-form { display: inline-flex; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.header-actions .btn-refresh, .header-actions .btn-logout { min-height: 40px; }
+.row-action-form { display: inline-flex; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.btn-row-send { min-height: 40px; padding: 8px 14px; font-size: 0.8rem; border-radius: 8px; white-space: nowrap; }
+@media (max-width: 768px) {
+    .retry-table thead { display: none; }
+    .retry-table, .retry-table tbody, .retry-table tr, .retry-table td { display: block; width: 100%; }
+    .retry-table tr { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .retry-table tr:last-child { border-bottom: 0; }
+    .retry-table td { padding: 6px 16px !important; border: 0 !important; }
+    .retry-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .retry-table td[data-label="No."] { display: none; }
+    .retry-table .row-action-form, .retry-table .btn-row-send { width: 100%; }
+}
