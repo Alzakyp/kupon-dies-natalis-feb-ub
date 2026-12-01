@@ -70,9 +70,9 @@ class RegistrationService
         return $pending;
     }
 
-    public function complete(int $pendingId, string $otp): Ticket
+    public function complete(int $pendingId, string $otp, bool $issueExpiredCivitas = false): Ticket
     {
-        $ticket = DB::transaction(function () use ($pendingId, $otp) {
+        $ticket = DB::transaction(function () use ($pendingId, $otp, $issueExpiredCivitas) {
             $pending = PendingRegistration::lockForUpdate()->findOrFail($pendingId);
             DB::table('registration_quota_controls')->where('id', 1)->lockForUpdate()->first();
             if (Ticket::count() >= self::MAX_TICKETS) throw ValidationException::withMessages(['otp' => 'Kuota pendaftaran telah penuh.']);
@@ -80,9 +80,10 @@ class RegistrationService
             if (!$registry && !$pending->manual_identity) throw ValidationException::withMessages(['nim' => 'Data identitas tidak valid.']);
             if ($registry && ($registry->registration_type !== $pending->registration_type || Ticket::where('student_registry_id', $registry->id)->exists()))
                 throw ValidationException::withMessages(['nim' => 'NIM tidak valid atau sudah terdaftar.']);
-            if ($pending->otp_expires_at->isPast() || $pending->otp_attempts >= 5)
+            if ($issueExpiredCivitas && ($pending->registration_type !== 'civitas_ub' || !str_ends_with(strtolower($pending->email), '@ub.ac.id') || !$pending->otp_expires_at->isPast())) throw ValidationException::withMessages(['otp' => 'Hanya Civitas UB @ub.ac.id dengan OTP kedaluwarsa.']);
+            if (!$issueExpiredCivitas && ($pending->otp_expires_at->isPast() || $pending->otp_attempts >= 5))
                 throw ValidationException::withMessages(['otp' => 'OTP kedaluwarsa atau terkunci.']);
-            if (!Hash::check($otp, $pending->otp_hash)) {
+            if (!$issueExpiredCivitas && !Hash::check($otp, $pending->otp_hash)) {
                 $pending->increment('otp_attempts');
                 return null;
             }
@@ -93,6 +94,7 @@ class RegistrationService
             $ticket = Ticket::create([
                 'number' => 'FEB65-'.strtoupper(Str::random(10)),
                 'barcode' => Str::random(48), 'email' => $pending->email,
+                'otp_bypassed_at' => $issueExpiredCivitas ? now() : null,
                 'phone' => $pending->phone, 'student_registry_id' => $pending->student_registry_id, 'registration_type' => $pending->registration_type, 'nim' => $pending->nim, 'manual_identity' => $pending->manual_identity,
             ]);
             $pending->delete();
