@@ -60,7 +60,7 @@
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px;">
                       <tr>
                         <td valign="middle" style="padding-right:8px;">
-                          <img src="{{ asset('images/logo-feb-ub.png') }}" alt="Fakultas Ekonomi dan Bisnis Universitas Brawijaya" height="30" style="display:block;height:30px;width:auto;max-width:170px;">
+                          <img src="{{ $message->embed(public_path('images/email/logo-feb-ub.png')) }}" alt="Fakultas Ekonomi dan Bisnis Universitas Brawijaya" height="30" style="display:block;height:30px;width:auto;max-width:170px;">
                         </td>
                         <td valign="middle" align="right" class="ticket-top-id" style="font-family:'Courier New',Courier,monospace;font-size:12px;font-weight:700;letter-spacing:0.04em;color:#f1f5f9;white-space:nowrap;">
                           {{ $ticket->number }}
@@ -72,7 +72,7 @@
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td width="175" valign="bottom" class="hero-stack" style="padding-right:12px;">
-                          <img src="{{ asset('images/band-kotak-hd.png') }}" alt="Band KOTAK" width="175" class="hero-kotak-img" style="display:block;width:175px;max-width:100%;height:auto;">
+                          <img src="{{ $message->embed(public_path('images/email/band-kotak.png')) }}" alt="Band KOTAK" width="175" class="hero-kotak-img" style="display:block;width:175px;max-width:100%;height:auto;">
                         </td>
                         <td valign="middle" class="hero-stack" style="padding-bottom:6px;">
                           <div style="font-size:10.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#f43f5e;margin-bottom:2px;">
@@ -123,7 +123,7 @@
                               </td>
                               <td width="38" valign="top" align="right">
                                 <div style="background:#f8fafc;border-radius:6px;padding:2px;display:inline-block;">
-                                  <img src="{{ asset('images/logo-lustrum-65-clean.png') }}" alt="65 FEB UB" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;">
+                                  <img src="{{ $message->embed(public_path('images/email/logo-lustrum-65.png')) }}" alt="65 FEB UB" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;">
                                 </div>
                               </td>
                             </tr>

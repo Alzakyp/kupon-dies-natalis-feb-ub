@@ -6,11 +6,31 @@ use App\Mail\RegistrationOtp;
 use App\Mail\TicketIssued;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Ticket;
+use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class MailTemplateTest extends TestCase
 {
     use RefreshDatabase;
+    #[TestWith(['civitas_ub', 3])]
+    #[TestWith(['active_student', 2])]
+    #[TestWith([null, 1])]
+    public function test_email_images_travel_inside_the_message(?string $type, int $images): void
+    {
+        $mail = $type
+            ? new TicketIssued(Ticket::create(['number' => 'FEB65-IMG', 'barcode' => 'img', 'email' => 'img@ub.ac.id', 'phone' => '6281234567801', 'registration_type' => $type]))
+            : new RegistrationOtp('123456');
+
+        $message = Mail::to('img@ub.ac.id')->send($mail)->getOriginalMessage();
+
+        preg_match_all('/<img[^>]+src="([^"]+)"/', $message->getHtmlBody(), $sources);
+        $this->assertCount($images, $sources[1]);
+        foreach ($sources[1] as $source) $this->assertStringStartsWith('cid:', $source);
+        $this->assertCount($images, $message->getAttachments());
+        $this->assertLessThan(450_000, strlen($message->toString()));
+    }
+
     public function test_otp_and_ticket_keep_content_with_branded_email_layout(): void
     {
         $otp = (new RegistrationOtp('123456'))->render();
