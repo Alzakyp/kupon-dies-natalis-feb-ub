@@ -50,7 +50,7 @@ class MonitoringController extends Controller
         return (object) [
             'id' => $row->id, 'name' => $row->studentRegistry?->name ?? data_get($row->manual_identity, 'name', '—'),
             'nim' => $row->nim ?? $row->studentRegistry?->nim ?? '—', 'registration_type' => $row->registration_type,
-            'study_program' => $row->studentRegistry?->study_program ?? data_get($row->manual_identity, 'study_program', '—'),
+            'study_program' => $row->registration_type === 'civitas_ub' ? data_get($row->manual_identity, 'unit', '—') : ($row->studentRegistry?->study_program ?? data_get($row->manual_identity, 'study_program', '—')),
             'email' => $row->email, 'phone' => $row->phone, 'verified' => $verified,
             'emailed_at' => $verified ? $row->emailed_at : null, 'otp_expires_at' => $verified ? null : $row->otp_expires_at,
             'checked_in_at' => $verified ? $row->checked_in_at : null, 'created_at' => $row->created_at,

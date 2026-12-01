@@ -205,7 +205,7 @@
                         <th style="width: 15%;">Peserta</th>
                         <th style="width: 12%;">NIM</th>
                         <th style="width: 13%;">Kategori</th>
-                        <th style="width: 17%;">Program Studi</th>
+                        <th style="width: 17%;">Program Studi / Unit</th>
                         <th style="width: 18%;">Kontak</th>
                         <th style="width: 10%;">Status OTP</th>
                         <th style="width: 10%;">Status Email</th>
