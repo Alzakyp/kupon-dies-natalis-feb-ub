@@ -106,11 +106,15 @@ class RegistrationService
 
     public function sendTicket(Ticket $ticket): void
     {
+        if ($ticket->emailed_at) return;
+        $ticket->increment('ticket_email_attempts');
         try {
             Mail::to($ticket->email)->send(new TicketIssued($ticket));
-            $ticket->forceFill(['emailed_at' => now()])->save();
+            $ticket->forceFill(['emailed_at' => now(), 'ticket_email_next_retry_at' => null, 'ticket_email_error' => null])->save();
             EmailDeliveryLog::create(['type' => 'ticket_qr', 'recipient_email' => $ticket->email, 'ticket_id' => $ticket->id, 'status' => 'sent', 'sent_at' => now()]);
         } catch (\Throwable $e) {
+            $delays = [1 => 1, 2 => 5, 3 => 15, 4 => 60];
+            $ticket->update(['ticket_email_next_retry_at' => isset($delays[$ticket->ticket_email_attempts]) ? now()->addMinutes($delays[$ticket->ticket_email_attempts]) : null, 'ticket_email_error' => 'Pengiriman tiket gagal.']);
             EmailDeliveryLog::create(['type' => 'ticket_qr', 'recipient_email' => $ticket->email, 'ticket_id' => $ticket->id, 'status' => 'failed', 'error_message' => Str::limit($e->getMessage(), 1000)]);
             throw $e;
         }

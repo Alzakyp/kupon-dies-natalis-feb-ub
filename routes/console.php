@@ -12,4 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::call(fn () => PendingRegistration::where('created_at', '<', now()->subDay())->delete())->hourly();
 Schedule::call(fn () => app(\App\Services\CampaignDelivery::class)->dispatchBatch())->everyMinute()->name('campaign-dispatch')->withoutOverlapping();
 Schedule::command('tickets:retry-expired-civitas')->everyFiveMinutes()->withoutOverlapping();
-Schedule::command('queue:work database --queue=civitas-retry --stop-when-empty --tries=1 --timeout=90 --max-time=50')->everyMinute()->withoutOverlapping();
+Schedule::command('tickets:retry-email')->everyMinute()->withoutOverlapping();
+Schedule::command('queue:work database --queue=ticket-email,civitas-retry --stop-when-empty --tries=1 --timeout=90 --max-time=50')->everyMinute()->withoutOverlapping();

@@ -161,14 +161,14 @@ class RegistrationController extends Controller
         $id = $request->session()->get('registration_pending');
         abort_unless($id, 404);
         $ticket = $service->complete($id, $data['otp']);
-        try { $service->sendTicket($ticket); } catch (\Throwable $e) { report($e); }
+        \App\Jobs\SendTicketEmail::dispatch($ticket->id)->onConnection('database')->onQueue('ticket-email');
         $request->session()->forget(['registration_pending', 'student_registry_id', 'registration_type', 'alumni_nim']);
         return view($ticket->registration_type === 'civitas_ub' ? 'registration.civitas-success' : 'registration.success', compact('ticket'));
     }
 
     public function resend(Ticket $ticket, RegistrationService $service)
     {
-        $service->sendTicket($ticket);
+        \App\Jobs\SendTicketEmail::dispatch($ticket->id)->onConnection('database')->onQueue('ticket-email');
         return back()->with('success', 'Tiket dikirim ulang.');
     }
 }

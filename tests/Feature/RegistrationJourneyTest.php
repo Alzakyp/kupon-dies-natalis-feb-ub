@@ -29,6 +29,7 @@ class RegistrationJourneyTest extends TestCase {
         $ticket=Ticket::firstOrFail();
         $this->assertNull($ticket->coupon_id);
         $this->assertSame('6281234567890',$ticket->phone);
+        \App\Jobs\SendTicketEmail::dispatchSync($ticket->id);
         Mail::assertSent(TicketIssued::class);
     }
 }

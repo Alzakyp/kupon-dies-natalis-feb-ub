@@ -26,6 +26,7 @@ class CivitasRegistrationTest extends TestCase { use RefreshDatabase;
   $response=$this->withSession(['registration_pending'=>$pending->id])->post('/daftar',['otp'=>'123456']);
   $response->assertOk()->assertSee('Pendaftaran Civitas UB berhasil');
   $this->assertSame('FEB UB', \App\Models\Ticket::first()->manual_identity['unit']);
+  \App\Jobs\SendTicketEmail::dispatchSync(\App\Models\Ticket::first()->id);
   Mail::assertSent(TicketIssued::class,fn($mail)=>$mail->ticket->registration_type==='civitas_ub' && $mail->render() && !str_contains($mail->render(),'ticket-qr.png'));
   $this->assertDatabaseHas('tickets',['email'=>'uji@student.ub.ac.id','registration_type'=>'civitas_ub','nim'=>null]);
  }
