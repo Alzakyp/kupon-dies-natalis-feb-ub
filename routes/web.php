@@ -20,6 +20,7 @@ Route::post('/cek-tiket/check-in', [TicketCheckController::class, 'checkIn'])->m
 Route::get('/monitoring', [MonitoringController::class, 'dashboard']);
 Route::post('/monitoring', [MonitoringController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::post('/monitoring/logout', [MonitoringController::class, 'logout']);
+Route::post('/monitoring/civitas/issue-expired', [MonitoringController::class, 'issueExpiredCivitas']);
 Route::get('/monitoring/campaign', [CampaignController::class, 'index']);
 Route::post('/monitoring/campaign', [CampaignController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::post('/monitoring/campaign/control', [CampaignController::class, 'control']);

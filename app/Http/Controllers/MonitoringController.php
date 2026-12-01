@@ -53,8 +53,17 @@ class MonitoringController extends Controller
             'study_program' => $row->registration_type === 'civitas_ub' ? data_get($row->manual_identity, 'unit', '—') : ($row->studentRegistry?->study_program ?? data_get($row->manual_identity, 'study_program', '—')),
             'email' => $row->email, 'phone' => $row->phone, 'verified' => $verified,
             'emailed_at' => $verified ? $row->emailed_at : null, 'otp_expires_at' => $verified ? null : $row->otp_expires_at,
+            'otp_bypassed_at' => $verified ? $row->otp_bypassed_at : null,
             'checked_in_at' => $verified ? $row->checked_in_at : null, 'created_at' => $row->created_at,
         ];
+    }
+
+    public function issueExpiredCivitas(Request $request)
+    {
+        abort_unless($request->session()->get('monitoring_authenticated') === true, 403);
+        $pending = PendingRegistration::where('registration_type', 'civitas_ub')->where('email', 'like', '%@ub.ac.id')->where('otp_expires_at', '<', now())->get();
+        foreach ($pending as $row) \App\Jobs\IssueExpiredCivitasTicket::dispatch($row->id)->onConnection('database')->onQueue('campaign');
+        return redirect(url('/monitoring'))->with('success', $pending->count().' penerbitan tiket Civitas UB masuk antrean.');
     }
 
     public function logout(Request $request) { $request->session()->forget('monitoring_authenticated'); return redirect(url('/monitoring')); }

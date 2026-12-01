@@ -27,6 +27,7 @@
             <p class="monitoring-desc">Data pendaftaran peserta Dies Natalis FEB UB ke-65, status verifikasi OTP, dan pengiriman tiket QR.</p>
         </div>
         <div class="header-actions">
+            <form method="post" action="{{ url('/monitoring/civitas/issue-expired') }}" onsubmit="return confirm('Terbitkan tiket untuk semua Civitas UB @ub.ac.id dengan OTP kedaluwarsa?')">@csrf<button type="submit" class="btn-refresh">Terbitkan Civitas Expired</button></form>
             <a href="{{ url('/monitoring') }}" class="btn-refresh" title="Muat ulang data">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
