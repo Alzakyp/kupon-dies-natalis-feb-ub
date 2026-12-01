@@ -59,7 +59,7 @@ class CampaignController extends Controller
             }
         }
 
-        $recipients = $query->orderBy('id')->paginate(10)->withQueryString();
+        $recipients = $query->orderByDesc('id')->paginate(10)->withQueryString();
         $metrics = $this->metrics();
         return compact('recipients', 'metrics');
     }

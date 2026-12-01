@@ -47,7 +47,7 @@ class CampaignDashboardTest extends TestCase
 
         $res2->assertOk()
             ->assertSee('11–15')
-            ->assertSee('Student 15');
+            ->assertSee('Student 1');
     }
 
     public function test_campaign_dashboard_filters_search_and_status(): void
