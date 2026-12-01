@@ -95,6 +95,7 @@ class RegistrationService
                 'number' => 'FEB65-'.strtoupper(Str::random(10)),
                 'barcode' => Str::random(48), 'email' => $pending->email,
                 'otp_bypassed_at' => $issueExpiredCivitas ? now() : null,
+                'ticket_email_next_retry_at' => now(),
                 'phone' => $pending->phone, 'student_registry_id' => $pending->student_registry_id, 'registration_type' => $pending->registration_type, 'nim' => $pending->nim, 'manual_identity' => $pending->manual_identity,
             ]);
             $pending->delete();
@@ -107,7 +108,10 @@ class RegistrationService
     public function sendTicket(Ticket $ticket): void
     {
         if ($ticket->emailed_at) return;
-        $ticket->increment('ticket_email_attempts');
+        // Dijadwalkan sebelum mengirim, agar tiket tetap dicoba lagi bila worker mati di tengah pengiriman.
+        $ticket->increment('ticket_email_attempts', 1, [
+            'ticket_email_next_retry_at' => $ticket->ticket_email_attempts < 4 ? now()->addMinutes(5) : null,
+        ]);
         try {
             Mail::to($ticket->email)->send(new TicketIssued($ticket));
             $ticket->forceFill(['emailed_at' => now(), 'ticket_email_next_retry_at' => null, 'ticket_email_error' => null])->save();

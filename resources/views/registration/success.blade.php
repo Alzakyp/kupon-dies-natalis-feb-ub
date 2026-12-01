@@ -50,7 +50,11 @@
                     <div class="email-dispatch-notice">
                         <div class="icon-box" aria-hidden="true">✉️</div>
                         <div>
-                            Tiket elektronik beserta <strong>kode QR check-in resmi</strong> telah dikirim ke: <strong>{{ $ticket->email }}</strong>
+                            @if($ticket->emailed_at)
+                                Tiket elektronik beserta <strong>kode QR check-in resmi</strong> sudah dikirim ke: <strong>{{ $ticket->email }}</strong>
+                            @else
+                                Tiket elektronik beserta <strong>kode QR check-in resmi</strong> sedang dikirim ke <strong>{{ $ticket->email }}</strong>. Periksa Inbox dan Spam beberapa menit lagi.
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -48,7 +48,7 @@
                         @if($ticket->emailed_at)
                             Tiket resmi (format <strong>boarding pass</strong>) sudah dikirim ke: <strong>{{ $ticket->email }}</strong>. Silakan periksa Inbox dan Spam.
                         @else
-                            Pendaftaran berhasil, tetapi email tiket belum berhasil dikirim ke <strong>{{ $ticket->email }}</strong>. Hubungi PSIK FEB UB untuk bantuan.
+                            Tiket sedang dikirim ke <strong>{{ $ticket->email }}</strong>. Periksa Inbox dan Spam beberapa menit lagi.
                         @endif
                     </div>
                 </div>
