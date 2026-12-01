@@ -252,6 +252,13 @@
         </div>
     </div>
 
+    @if($metrics['interrupted'])
+        <p class="campaign-review-note">
+            <strong data-metric="interrupted">{{ number_format($metrics['interrupted']) }}</strong> penerima terputus saat pengiriman. Email mungkin sudah diterima, jadi tidak dikirim ulang otomatis.
+            <a href="{{ url('/monitoring/campaign?status=interrupted') }}">Tinjau daftarnya</a>
+        </p>
+    @endif
+
     <!-- Filter Card: Auto-filter pencarian & status penerima -->
     <div class="monitoring-filter-card">
         <form method="get" action="{{ url('/monitoring/campaign') }}" class="filter-form-grid" id="campaign-filter-form">
@@ -274,6 +281,7 @@
                     <option value="queued" @selected(request('status') === 'queued')>Antrean &amp; Sedang Kirim</option>
                     <option value="sent" @selected(request('status') === 'sent')>Diterima SMTP</option>
                     <option value="failed" @selected(request('status') === 'failed')>Gagal Kirim</option>
+                    <option value="interrupted" @selected(request('status') === 'interrupted')>Terputus (Perlu Ditinjau)</option>
                 </select>
             </div>
 
@@ -347,6 +355,10 @@
                                     <span class="status-pill-badge pill-failed" title="{{ $recipient->last_error }}">
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                         <span>Gagal</span>
+                                    </span>
+                                @elseif($recipient->status === 'interrupted')
+                                    <span class="status-pill-badge pill-interrupted" title="{{ $recipient->last_error }}">
+                                        <span>Terputus (Perlu Ditinjau)</span>
                                     </span>
                                 @else
                                     <span class="status-pill-badge pill-draft">

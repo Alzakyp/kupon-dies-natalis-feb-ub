@@ -54,7 +54,7 @@ class CampaignController extends Controller
             $status = $request->string('status')->value();
             if ($status === 'queued') {
                 $query->whereIn('status', ['queued', 'sending']);
-            } elseif (in_array($status, ['draft', 'sent', 'failed'])) {
+            } elseif (in_array($status, ['draft', 'sent', 'failed', 'interrupted'])) {
                 $query->where('status', $status);
             }
         }
@@ -71,6 +71,7 @@ class CampaignController extends Controller
             'sent' => CampaignRecipient::where('status', 'sent')->count(),
             'queued' => CampaignRecipient::whereIn('status', ['queued', 'sending'])->count(),
             'failed' => CampaignRecipient::where('status', 'failed')->count(),
+            'interrupted' => CampaignRecipient::where('status', 'interrupted')->count(),
             'remaining' => CampaignRecipient::whereIn('status', ['draft', 'failed'])->count(),
             'attemptsToday' => DB::table('campaign_attempts')->where('attempted_at', '>', now()->subDay())->count(),
             'limit' => CampaignDelivery::LIMIT,
