@@ -102,6 +102,13 @@
             if (!event.target.closest('input,button,a')) focusInput();
         });
         window.addEventListener('pageshow', focusInput);
+        const heartbeat = async () => {
+            try {
+                const response = await fetch('{{ url('/cek-tiket/heartbeat') }}', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                if (response.status === 419 || !response.ok || !(await response.json()).authenticated) window.location.replace('{{ url('/cek-tiket') }}');
+            } catch (_) { /* Network interruptions must not discard a scanner's current input. */ }
+        };
+        setInterval(heartbeat, 30 * 60 * 1000);
     })();
     </script>
 </section>

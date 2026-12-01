@@ -14,6 +14,10 @@ class PublicTicketCheckTest extends TestCase {
   $this->assertNotNull($t->fresh()->checked_in_at);
   $this->post('/cek-tiket',['barcode'=>$t->barcode])->assertSee('Tiket sudah dipindai sebelumnya.');
  }
+ public function test_scanner_heartbeat_reports_session_state(): void {
+  $this->get('/cek-tiket/heartbeat')->assertOk()->assertJson(['authenticated'=>false]);
+  $this->withSession(['scanner_authenticated_at'=>now()->timestamp])->get('/cek-tiket/heartbeat')->assertOk()->assertJson(['authenticated'=>true]);
+ }
  public function test_public_ticket_check_is_read_only(): void {
   $b=Batch::create(['name'=>'Check','active'=>true,'expires_at'=>now()->addDay()]);
   $c=$b->coupons()->create(['code'=>'CHECK-1']);

@@ -9,6 +9,11 @@ class TicketCheckController extends Controller
 {
     public function form(Request $request) { return view('tickets.check', ['scannerAuthenticated' => $this->authenticated($request)]); }
 
+    public function heartbeat(Request $request)
+    {
+        return response()->json(['authenticated' => $this->authenticated($request)]);
+    }
+
     public function login(Request $request)
     {
         $data = $request->validate(['password' => 'required|string']);
