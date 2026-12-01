@@ -58,6 +58,19 @@ class MonitoringController extends Controller
         ];
     }
 
+    public function retryCivitas(Request $request)
+    {
+        abort_unless($request->session()->get('monitoring_authenticated') === true, 403);
+        $tickets = Ticket::where('registration_type', 'civitas_ub')->where('email', 'like', '%@ub.ac.id')->whereNull('emailed_at')->latest()->get();
+        if ($request->isMethod('post')) {
+            $ticket = $tickets->firstWhere('id', (int) $request->input('ticket_id'));
+            abort_unless($ticket, 404);
+            \App\Jobs\RetryCivitasTicket::dispatch($ticket->id)->onConnection('database')->onQueue('civitas-retry');
+            return back()->with('success', 'Kirim ulang masuk antrean.');
+        }
+        return view('monitoring.civitas-retry', compact('tickets'));
+    }
+
     public function issueExpiredCivitas(Request $request)
     {
         abort_unless($request->session()->get('monitoring_authenticated') === true, 403);

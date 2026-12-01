@@ -21,6 +21,7 @@ Route::get('/monitoring', [MonitoringController::class, 'dashboard']);
 Route::post('/monitoring', [MonitoringController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::post('/monitoring/logout', [MonitoringController::class, 'logout']);
 Route::post('/monitoring/civitas/issue-expired', [MonitoringController::class, 'issueExpiredCivitas']);
+Route::match(['get', 'post'], '/monitoring/civitas/retry', [MonitoringController::class, 'retryCivitas']);
 Route::get('/monitoring/campaign', [CampaignController::class, 'index']);
 Route::post('/monitoring/campaign', [CampaignController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::post('/monitoring/campaign/control', [CampaignController::class, 'control']);
