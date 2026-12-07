@@ -26,6 +26,8 @@ class RegistrationController extends Controller
             return redirect($type ? url('/daftar?type='.$type) : url('/daftar'));
         }
 
+        if (!config('app.registration_open') || !config('app.registration_mail_verified')) return view('registration.closed');
+
         $registry = $request->session()->get('student_registry_id');
         return view('registration.form', [
             'available' => RegistrationService::available(),
