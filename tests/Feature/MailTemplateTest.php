@@ -45,7 +45,7 @@ class MailTemplateTest extends TestCase
         $this->assertStringContainsString('Lapangan Rektorat UB', $html);
         $this->assertStringContainsString('05.30 WIB', $html);
         $success = file_get_contents(resource_path('views/registration/success.blade.php'));
-        foreach (['30 November–4 Desember 2026', '08.00–15.00 WIB', 'Ruang Tata Usaha', 'Security Command Center', 'Ruang Kemahasiswaan'] as $instruction) {
+        foreach (['Sabtu, 5 Desember 2026', '13.00–17.00 WIB', 'Unit Layanan Terpadu (ULT)', 'Gedung Utama FEB UB Lt. 1'] as $instruction) {
             $this->assertStringContainsString($instruction, $success);
             $this->assertStringContainsString($instruction, $html);
         }
